@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeneNutri — Nutrisi Berbasis Genetik</title>
+<style>
+:root{
+  --ink:#172b3a;
+  --muted:#647786;
+  --teal:#176b68;
+  --teal-dark:#115350;
+  --teal2:#e8f4f1;
+  --cream:#f7f8f5;
+  --line:#e2e9e6;
+  --white:#fff;
+  --orange:#b86a36;
+  --orange-bg:#fff8f2;
+  --orange-line:#f0e2d5;
+  --shadow:0 14px 38px rgba(22,48,57,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.nav{max-width:1180px;margin:auto;padding:15px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.4px;font-size:19px;cursor:pointer}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:20px}
+.nav small{color:var(--muted);font-weight:600;letter-spacing:.5px}
+.navlinks{display:flex;gap:8px;align-items:center}
+.navbtn{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:650;padding:8px 12px;border-radius:9px;cursor:pointer;transition:.15s}
+.navbtn:hover{background:var(--teal2);color:var(--teal)}
+main{max-width:1180px;margin:0 auto;padding:34px 24px 60px}
+.hero{display:grid;grid-template-columns:1.35fr .65fr;gap:28px;align-items:center;margin-bottom:28px}
+.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--teal);font-weight:800}
+h1{font-size:clamp(28px,4vw,45px);line-height:1.08;letter-spacing:-1.5px;margin:10px 0 14px;max-width:700px}
+.hero p{color:var(--muted);line-height:1.7;max-width:680px;margin:0;font-size:14px}
+.hero-note{background:#eaf3ef;border:1px solid #d8e8e1;border-radius:20px;padding:22px}
+.hero-note strong{display:block;font-size:14px;margin-bottom:7px}
+.hero-note span{font-size:13px;line-height:1.6;color:#526c69}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+.panel,.detail{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.panel{padding:20px;position:sticky;top:84px}
+.panel h2{font-size:17px;margin:0 0 5px}
+.sub{font-size:12px;color:var(--muted);line-height:1.5}
+.search{width:100%;margin:14px 0 12px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;font:inherit;font-size:13px;outline:none}
+.search:focus{border-color:var(--teal)}
+.genelist{display:grid;gap:8px}
+.gene{border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 12px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;transition:.18s}
+.gene:hover,.gene.active{border-color:var(--teal);background:var(--teal2)}
+.gene b{font-size:13px;display:block}
+.gene small{font-size:11px;color:var(--muted);display:block;margin-top:3px;line-height:1.35}
+.gene-badges{display:flex;align-items:center;gap:6px}
+.check-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);display:inline-block}
+.arrow{color:var(--teal);font-size:18px}
+.selectedbox{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.selectedbox h3{font-size:12px;margin:0 0 9px;display:flex;justify-content:space-between;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11px;background:#edf3f1;color:#315d58;border-radius:30px;padding:6px 10px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.chip.removable{cursor:pointer}
+.chip.removable:hover{background:#dceee8}
+.btn-stack{display:grid;gap:8px;margin-top:14px}
+.btn{width:100%;padding:11px 14px;border-radius:10px;font:inherit;font-size:13px;font-weight:750;cursor:pointer;transition:.15s}
+.btn-primary{border:0;background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-dark)}
+.btn-soft{border:1px solid var(--teal);background:var(--teal2);color:var(--teal)}
+.btn-soft:hover{background:#d9ece6}
+.btn-ghost{border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:700;padding:9px 14px}
+.btn-ghost:hover{border-color:#cbd5d1;color:var(--ink)}
+.detail{min-height:620px;overflow:hidden}
+.detailhead{padding:25px 27px 20px;background:linear-gradient(115deg,#edf6f2,#f8faf8);border-bottom:1px solid var(--line)}
+.detailhead .topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{font-size:10px;text-transform:uppercase;letter-spacing:.9px;font-weight:800;color:var(--teal);background:#dceee8;padding:6px 10px;border-radius:30px;display:inline-block}
+.tag.warn{color:#98572d;background:#fae9dc}
+.detailhead h2{font-size:26px;letter-spacing:-.7px;margin:12px 0 6px}
+.detailhead p{color:var(--muted);font-size:13px;line-height:1.6;margin:0;max-width:740px}
+.tabs{display:flex;gap:5px;padding:12px 22px;border-bottom:1px solid var(--line);overflow:auto}
+.tab{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:12px;padding:9px 12px;border-radius:9px;white-space:nowrap;cursor:pointer}
+.tab:hover{background:#f2f7f5}
+.tab.active{background:var(--teal2);color:var(--teal)}
+.content{padding:23px 27px 28px}
+.sectiontitle{font-size:15px;margin:0 0 11px}
+.bodycopy{font-size:13px;line-height:1.75;color:#536574;margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 20px}
+.stat{background:#f7faf8;border:1px solid var(--line);border-radius:12px;padding:13px}
+.stat b{display:block;font-size:12.5px}
+.stat span{font-size:11px;color:var(--muted);display:block;margin-top:5px}
+.foodgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.food{border:1px solid var(--line);border-radius:13px;padding:13px;background:#fff}
+.food b{font-size:13px;display:block}
+.food .meta{font-size:11.5px;color:var(--teal);font-weight:700;margin:5px 0}
+.food p{font-size:11.5px;color:var(--muted);line-height:1.55;margin:0}
+.avoid{margin-top:18px;background:var(--orange-bg);border:1px solid var(--orange-line);border-radius:14px;padding:16px}
+.avoid h3{font-size:13px;color:#98572d;margin:0 0 9px}
+.avoid ul{margin:0;padding-left:18px;color:#6e5b4e;font-size:12px;line-height:1.8}
+.notice{margin-top:18px;border-left:3px solid var(--orange);padding:10px 13px;background:#fffaf5;color:#78614d;font-size:11.5px;line-height:1.6;border-radius:0 8px 8px 0}
+.empty{padding:60px 25px;text-align:center}
+.empty .symbol{font-size:38px;color:var(--teal)}
+.empty h2{font-size:21px;margin:12px 0 7px}
+.empty p{font-size:13px;color:var(--muted);line-height:1.6;max-width:440px;margin:auto}
+.comparegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.comparecard{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fff}
+.comparecard h4{margin:0 0 8px;font-size:13.5px}
+.comparecard p{font-size:12px;line-height:1.6;color:var(--muted);margin:8px 0 0}
+.conflictcard{border:1px solid var(--orange-line);background:#fffcf9;border-radius:14px;padding:16px;margin-bottom:12px}
+.conflictcard .chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.conflictcard h4{margin:0;font-size:14px;color:var(--ink)}
+.conflict-rows{display:grid;gap:8px;font-size:12px;line-height:1.6;color:#4f606e}
+.conflict-row{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.conflict-row strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--teal);margin-bottom:3px}
+.conflict-row.avoid-row{background:var(--orange-bg);border-color:var(--orange-line)}
+.conflict-row.avoid-row strong{color:#98572d}
+.allele-badge{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:7px;background:var(--teal2);color:var(--teal)}
+.allele-badge.alert{background:#fae9dc;color:#98572d}
+.ref-box{max-width:1180px;margin:0 auto 24px;padding:0 24px}
+.ref-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow)}
+.ref-card h3{margin:0 0 12px;font-size:14px;color:var(--ink)}
+.ref-card ol{margin:0;padding-left:18px;color:var(--muted);font-size:12px;line-height:1.8}
+footer{max-width:1180px;margin:auto;padding:0 24px 36px;color:#7a8991;font-size:11.5px;line-height:1.65}
+@media print{
+  header,.panel,.hero,.navlinks,.no-print{display:none!important}
+  .layout{grid-template-columns:1fr}
+  .detail{border:0;box-shadow:none}
+  body{background:#fff}
+}
+@media(max-width:850px){
+  .hero,.layout{grid-template-columns:1fr}
+  .panel{position:static}
+  .genelist{grid-template-columns:repeat(2,1fr)}
+  .navlinks{display:none}
+}
+@media(max-width:520px){
+  main{padding:22px 14px 40px}
+  .nav{padding:13px 15px}
+  .genelist,.foodgrid,.stats,.comparegrid{grid-template-columns:1fr}
+  .content{padding:18px 16px}
+  .detailhead{padding:20px 16px}
+  .panel{padding:16px}
+  .ref-box,footer{padding-left:14px;padding-right:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand" id="brandHome"><div class="logo">⌬</div>GeneNutri</div>
+    <div class="navlinks">
+      <button class="navbtn" id="navGenes">Profil Gen</button>
+      <button class="navbtn" id="navCompare">Kombinasi &amp; Interaksi</button>
+      <button class="navbtn" id="navPersonal">Tes Personal</button>
+      <button class="navbtn" id="navRef">Referensi</button>
+    </div>
+    <small>GENETIC NUTRITION</small>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Personalized nutrition explorer · Populasi Asia Timur</div>
+      <h1>Kenali gen, pahami kebutuhan nutrisi.</h1>
+      <p>Pilih varian gen dari daftar untuk melihat alasan pemilihan biologis &amp; statistik, kaitannya dengan profil lipid (LDL, HDL, Trigliserida), rekomendasi makanan beserta porsi, pantangan, hingga solusi interaksi antar-varian.</p>
+    </div>
+    <div class="hero-note">
+      <strong>Bagaimana cara menggunakannya?</strong>
+      <span>Klik varian gen di panel kiri untuk melihat detailnya, lalu tambahkan ke daftar pilihan untuk melihat <b>ringkasan kombinasi</b> (termasuk solusi jika ada varian bertentangan) atau masukkan hasil lab di menu <b>Tes Personal</b>.</span>
+    </div>
+  </section>
+
+  <section class="layout" id="explorerSection">
+    <aside class="panel">
+      <h2>Daftar varian gen</h2>
+      <div class="sub">Tersedia 7 varian gen utama (kategori bukti kuat pada populasi Asia Timur). Pilih sebanyak yang diperlukan.</div>
+      <input id="search" class="search" placeholder="Cari gen, SNP, atau lipid (LDL/TG/HDL)..." aria-label="Cari gen">
+      <div class="genelist" id="genelist"></div>
+
+      <div class="selectedbox">
+        <h3>
+          <span>GEN YANG DIPILIH</span>
+          <span style="color:var(--teal);font-weight:800"><span id="selectedCount">0</span>/7</span>
+        </h3>
+        <div id="selected" class="chips"><span class="sub">Belum ada gen dipilih.</span></div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="personalBtn" class="btn btn-soft">Buat diet berdasarkan hasil tes</button>
+        <button id="compareBtn" class="btn btn-primary">Lihat ringkasan kombinasi</button>
+        <button id="selectAllBtn" class="btn btn-ghost">Pilih semua 7 gen</button>
+        <button id="clearBtn" class="btn btn-ghost">Hapus semua pilihan</button>
+      </div>
+    </aside>
+
+    <section class="detail" id="detail"></section>
+  </section>
+</main>
+
+<section class="ref-box" id="referencesSection">
+  <div class="ref-card">
+    <h3>Referensi Ilmiah (Dokumen Sumber)</h3>
+    <ol>
+      <li>Takeuchi, F., et al. (2012). <i>Association of genetic variants influencing lipid levels with coronary artery disease in Japanese individuals</i>. PLOS ONE, 7(9), e46385.</li>
+      <li>Lee, G., Jeon, H. K., &amp; Yoo, H. Y. (2022). <i>Sex-related differences in single nucleotide polymorphisms associated with dyslipidemia in a Korean population</i>.</li>
+      <li><i>Exome-wide association analysis reveals novel coding sequence variants associated with lipid traits in Chinese</i>. Nature Communications.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <b>Catatan Edukasi:</b> Informasi pada GeneNutri merupakan materi edukasi berdasarkan laporan pemilihan gen dislipidemia populasi Asia Timur, bukan diagnosis medis atau penetapan kebutuhan diet klinis individual. Hubungan varian gen dengan profil lipid dapat dipengaruhi oleh alel yang dimiliki, pola makan, aktivitas fisik, lingkungan, dan kondisi kesehatan lain. Hasil tes genetik dan profil lipid perlu ditafsirkan bersama dokter atau ahli gizi yang kompeten.
+</footer>
+
+<script>
+const genes = [
+  {
+    id:"ALDH2 rs671",
+    gene:"ALDH2",
+    snp:"rs671",
+    level:"Kuat",
+    strength:"Bukti asosiasi pada populasi Asia Timur",
+    effect:"Berperan dalam metabolisme asetaldehida dan aldehida reaktif yang terbentuk akibat proses oksidasi. Meta-analisis pada populasi Asia Timur melaporkan hubungan varian rs671 dengan kadar LDL-kolesterol, HDL-kolesterol, dan trigliserida. Kaitannya dengan profil lipid dapat dipengaruhi oleh konsumsi alkohol, sehingga dipertimbangkan sebagai penanda pendukung.",
+    foods:[
+      ["Jambu biji","100 g · 4–5 kali/minggu","Vitamin C, serat, dan polifenol untuk mendukung pertahanan antioksidan."],
+      ["Brokoli","100 g matang · 3–4 kali/minggu","Vitamin C, folat, dan serat."],
+      ["Bayam","100 g matang · 3–4 kali/minggu","Folat, karotenoid, dan vitamin."],
+      ["Kacang almond","15–20 g · 3–4 kali/minggu","Vitamin E dan lemak tak jenuh."]
+    ],
+    avoid:[
+      "Makanan tinggi lemak jenuh seperti gorengan dan daging berlemak, untuk pengendalian dislipidemia",
+      "Makanan tinggi gula tambahan jika trigliserida meningkat",
+      "Alkohol (harus dihindari)"
+    ],
+    metric:"Metabolisme aldehida",
+    metric2:"LDL, HDL & TG",
+    metric3:"Interaksi konsumsi alkohol",
+    classification:{
+      category:"Saling melengkapi",
+      relation:"Berhubungan dengan metabolisme aldehida dan stres oksidatif, berbeda dari jalur utama pengaturan TG dan kolesterol."
+    },
+    allelePlaceholder:"Contoh: GG, GA, atau AA"
+  },
+  {
+    id:"LPL rs328",
+    gene:"LPL",
+    snp:"rs328",
+    level:"Kuat",
+    strength:"Bukti asosiasi pada populasi Asia Timur (laki-laki Tiongkok)",
+    effect:"Gen LPL mengkode enzim lipoprotein lipase yang membantu pemecahan trigliserida dalam kilomikron dan VLDL menjadi asam lemak bebas dan gliserol. Variasi rs328 memiliki hubungan biologis langsung dengan metabolisme trigliserida; penelitian pada populasi laki-laki Tiongkok menemukan asosiasi signifikan antara rs328 dan kadar trigliserida.",
+    foods:[
+      ["Ikan kembung","75–100 g · 2–3 kali/minggu","EPA dan DHA untuk membantu menurunkan trigliserida."],
+      ["Kedelai rebus","50 g · 2–3 kali/minggu","Protein nabati dan serat."],
+      ["Tempe","50–75 g · 3–5 kali/minggu","Protein nabati sebagai alternatif protein tinggi lemak jenuh."],
+      ["Oatmeal","40 g kering · 4–5 kali/minggu","Beta-glukan dan serat larut."]
+    ],
+    avoid:[
+      "Minuman berpemanis",
+      "Kue dan makanan tinggi gula tambahan",
+      "Karbohidrat olahan berlebihan",
+      "Gorengan yang sering dikonsumsi"
+    ],
+    metric:"Pemecahan trigliserida",
+    metric2:"Trigliserida (TG)",
+    metric3:"Enzim lipoprotein lipase",
+    classification:{
+      category:"Sekuensial dan saling mendukung",
+      relation:"Berhubungan dengan APOA5 dalam pemecahan trigliserida."
+    },
+    allelePlaceholder:"Contoh: CC, CG, GG (alel G / 447X)",
+    alleleCheck:(val)=>{
+      const u = val.toUpperCase();
+      if(u.includes("G") || u.includes("447X")){
+        return {type:"info", text:"Terdeteksi alel G (447X): dilaporkan cenderung menurunkan trigliserida / bersifat protektif terhadap TG."};
+      }
+      return null;
+    }
+  },
+  {
+    id:"APOE rs7412",
+    gene:"APOE",
+    snp:"rs7412",
+    level:"Kuat",
+    strength:"Asosiasi sangat kuat dengan LDL pada populasi Jepang (p = 1,3 × 10⁻⁴¹)",
+    effect:"Gen APOE berperan dalam transportasi dan pembersihan partikel lipoprotein sisa dari aliran darah oleh hati. Pada penelitian populasi Jepang, varian rs7412 berasosiasi sangat kuat dengan kadar LDL-kolesterol (p = 1,3 × 10⁻⁴¹), jauh di bawah ambang signifikansi genome-wide sebesar 5 × 10⁻⁸.",
+    foods:[
+      ["Oatmeal","40 g kering · 4–5 kali/minggu","Beta-glukan membantu menurunkan LDL."],
+      ["Alpukat","50 g · 3–4 kali/minggu","Lemak tak jenuh tunggal dan serat."],
+      ["Kacang almond","15–20 g · 3–4 kali/minggu","Lemak tak jenuh dan serat."],
+      ["Kacang merah","90 g matang · 3 kali/minggu","Serat larut dan protein nabati."]
+    ],
+    avoid:[
+      "Mentega dan krim tinggi lemak",
+      "Daging berlemak",
+      "Santan kental dalam jumlah berlebihan",
+      "Makanan yang mengandung lemak trans"
+    ],
+    metric:"Transportasi lipoprotein",
+    metric2:"LDL-kolesterol",
+    metric3:"p = 1,3 × 10⁻⁴¹ (Jepang)",
+    classification:{
+      category:"Saling mendukung",
+      relation:"Berhubungan dengan CETP dalam metabolisme dan distribusi lipoprotein."
+    },
+    allelePlaceholder:"Contoh: CC, CT, TT (alel T / ε2)",
+    alleleCheck:(val)=>{
+      const u = val.toUpperCase();
+      if(u.includes("T") || u.includes("E2") || u.includes("Ε2")){
+        return {type:"alert", text:"Terdeteksi alel T (ε2): dapat menurunkan LDL, tetapi pada sebagian pembawa ε2 berkaitan dengan kadar TG lebih tinggi."};
+      }
+      return null;
+    }
+  },
+  {
+    id:"APOA5 rs662799",
+    gene:"APOA5",
+    snp:"rs662799",
+    level:"Kuat",
+    strength:"Asosiasi sangat kuat dengan TG pada populasi Jepang (p = 5,8 × 10⁻⁵⁴)",
+    effect:"Gen APOA5 berperan dalam pengaturan metabolisme trigliserida dan pemrosesan lipoprotein kaya trigliserida. Pada populasi Jepang, rs662799 menunjukkan asosiasi sangat kuat dengan trigliserida (p = 5,8 × 10⁻⁵⁴), didukung pula oleh studi populasi Tiongkok dan meta-analisis Asia Timur yang mengaitkannya dengan peningkatan trigliserida.",
+    foods:[
+      ["Ikan sarden","75–100 g · 2–3 kali/minggu","EPA dan DHA untuk membantu menurunkan trigliserida."],
+      ["Oatmeal","40 g kering · 4–5 kali/minggu","Serat larut."],
+      ["Kacang merah","90 g matang · 3 kali/minggu","Protein nabati sebagai alternatif protein tinggi lemak jenuh."],
+      ["Sayuran hijau","100 g matang · setiap hari","Serat dan berbagai mikronutrien."]
+    ],
+    avoid:[
+      "Minuman manis",
+      "Sirup dan minuman kemasan tinggi gula",
+      "Permen dan kue tinggi gula",
+      "Karbohidrat olahan dalam jumlah berlebihan"
+    ],
+    metric:"Regulasi metabolisme TG",
+    metric2:"Trigliserida (TG)",
+    metric3:"p = 5,8 × 10⁻⁵⁴ (Jepang)",
+    classification:{
+      category:"Sekuensial",
+      relation:"Mendukung pengaturan metabolisme TG melalui jalur LPL."
+    },
+    allelePlaceholder:"Contoh: AA, AG, TC, CC (alel C)",
+    alleleCheck:(val)=>{
+      const u = val.toUpperCase();
+      if(u.includes("C")){
+        return {type:"alert", text:"Terdeteksi alel C: dilaporkan cenderung meningkatkan kadar trigliserida (TG)."};
+      }
+      return null;
+    }
+  },
+  {
+    id:"CETP rs3764261",
+    gene:"CETP",
+    snp:"rs3764261",
+    level:"Kuat",
+    strength:"Asosiasi sangat kuat dengan HDL pada populasi Jepang (p = 5,2 × 10⁻²⁴)",
+    effect:"Gen CETP mengkode protein yang memindahkan ester kolesterol dan trigliserida di antara partikel lipoprotein (HDL, LDL, dan VLDL). Pada populasi Jepang, varian rs3764261 menunjukkan asosiasi sangat kuat dengan kadar HDL-kolesterol (p = 5,2 × 10⁻²⁴), sehingga melengkapi panel lipid selain LDL dan TG.",
+    foods:[
+      ["Ikan kembung","75–100 g · 2–3 kali/minggu","Omega-3 dan protein."],
+      ["Alpukat","50 g · 3–4 kali/minggu","Lemak tak jenuh tunggal."],
+      ["Kacang almond","15–20 g · 3–4 kali/minggu","Protein nabati sebagai alternatif protein tinggi lemak jenuh."],
+      ["Minyak kedelai","Secukupnya untuk memasak · sesuai kebutuhan","Lemak tak jenuh ganda."]
+    ],
+    avoid:[
+      "Lemak trans",
+      "Gorengan yang menggunakan minyak berulang kali",
+      "Daging olahan tinggi lemak",
+      "Makanan tinggi lemak jenuh"
+    ],
+    metric:"Pertukaran lipid antarlipoprotein",
+    metric2:"HDL-kolesterol",
+    metric3:"p = 5,2 × 10⁻²⁴ (Jepang)",
+    classification:{
+      category:"Saling mendukung",
+      relation:"Bekerja pada pertukaran kolesterol antarlipoprotein, melengkapi fungsi APOE."
+    },
+    allelePlaceholder:"Contoh: CC, CA, AA (alel A)",
+    alleleCheck:(val)=>{
+      const u = val.toUpperCase();
+      if(u.includes("A")){
+        return {type:"info", text:"Terdeteksi alel A: dilaporkan cenderung meningkatkan kadar HDL-kolesterol."};
+      }
+      return null;
+    }
+  },
+  {
+    id:"LPL rs117026536",
+    gene:"LPL",
+    snp:"rs117026536",
+    level:"Kuat",
+    strength:"Sinyal signifikan dalam GWAS populasi Korea (72.298 peserta)",
+    effect:"Varian LPL rs117026536 ditemukan berasosiasi signifikan dengan dislipidemia dalam GWAS populasi Korea (72.298 peserta) melalui analisis penemuan dan replikasi. Secara biologis LPL memecah trigliserida dalam kilomikron dan VLDL. Besar efek spesifiknya tetap perlu diperiksa sebelum disejajarkan dengan SNP genome-wide terkuat.",
+    foods:[
+      ["Ikan kembung","75–100 g · 2–3 kali/minggu","Omega-3 untuk membantu menurunkan TG."],
+      ["Brokoli","100 g matang · 3–4 kali/minggu","Serat dan vitamin."],
+      ["Tempe","50–75 g · 3–5 kali/minggu","Protein nabati sebagai alternatif protein tinggi lemak jenuh."],
+      ["Oatmeal","40 g kering · 4–5 kali/minggu","Beta-glukan dan serat larut."]
+    ],
+    avoid:[
+      "Minuman tinggi gula",
+      "Makanan tinggi gula tambahan",
+      "Karbohidrat olahan berlebihan",
+      "Makanan tinggi lemak jenuh"
+    ],
+    metric:"Pemecahan trigliserida",
+    metric2:"Dislipidemia",
+    metric3:"GWAS Korea (n = 72.298)",
+    classification:{
+      category:"Berpotensi saling melengkapi",
+      relation:"Berada pada gen yang sama dengan LPL rs328 sehingga dapat memengaruhi jalur metabolisme TG; efek spesifik perlu diverifikasi."
+    },
+    allelePlaceholder:"Contoh: sesuai laporan lab"
+  },
+  {
+    id:"APOA5 rs651821",
+    gene:"APOA5",
+    snp:"rs651821",
+    level:"Kuat",
+    strength:"Sinyal signifikan GWAS Korea (72.298 peserta) & studi Tiongkok",
+    effect:"Varian APOA5 rs651821 berasosiasi signifikan dengan dislipidemia pada GWAS populasi Korea (72.298 peserta). Secara biologis APOA5 mengatur metabolisme trigliserida. Studi pada populasi Tiongkok juga mengidentifikasi rs651821 sebagai sinyal kuat di wilayah APOA5 yang berkaitan dengan trigliserida dan HDL-kolesterol.",
+    foods:[
+      ["Ikan sarden","75–100 g · 2–3 kali/minggu","Omega-3."],
+      ["Kacang merah","90 g matang · 3 kali/minggu","Protein nabati dan serat."],
+      ["Jambu biji","100 g · 4–5 kali/minggu","Vitamin C dan serat."],
+      ["Oatmeal","40 g kering · 4–5 kali/minggu","Beta-glukan dan serat larut."]
+    ],
+    avoid:[
+      "Minuman manis",
+      "Makanan penutup tinggi gula",
+      "Produk tepung olahan yang dikonsumsi berlebihan",
+      "Makanan tinggi lemak jenuh"
+    ],
+    metric:"Regulasi metabolisme TG",
+    metric2:"Dislipidemia (TG & HDL)",
+    metric3:"GWAS Korea & Tiongkok",
+    classification:{
+      category:"Berpotensi saling mendukung",
+      relation:"Berada pada gen yang sama dengan APOA5 rs662799 dan berkaitan dengan metabolisme TG; dapat diwariskan bersama."
+    },
+    allelePlaceholder:"Contoh: TT, TC, atau CC"
+  }
+];
+
+const coreMultiFoods = [
+  ["Oatmeal","40 g kering · 4–5 kali/minggu","Mendukung pengendalian LDL melalui beta-glukan dan serat larut."],
+  ["Ikan kembung","75–100 g · 2–3 kali/minggu","Sumber EPA dan DHA untuk membantu mengendalikan trigliserida (TG)."],
+  ["Tempe","50–75 g · 3–5 kali/minggu","Protein nabati sebagai alternatif sumber protein tinggi lemak jenuh."],
+  ["Alpukat","50 g · 3–4 kali/minggu","Sumber lemak tak jenuh tunggal dan serat."],
+  ["Jambu biji","100 g · 4–5 kali/minggu","Sumber vitamin C dan serat."]
+];
+
+const groupRelations = [
+  {
+    pair:"APOA5 dan LPL",
+    genes:["APOA5","LPL"],
+    type:"Sekuensial dan saling mendukung",
+    desc:"APOA5 membantu mengatur metabolisme trigliserida dan mendukung proses kerja enzim lipoprotein lipase (LPL). LPL kemudian memecah trigliserida dalam kilomikron dan VLDL menjadi asam lemak bebas dan gliserol."
+  },
+  {
+    pair:"APOE dan CETP",
+    genes:["APOE","CETP"],
+    type:"Saling mendukung",
+    desc:"APOE membantu pengenalan dan pengambilan partikel lipoprotein sisa oleh hati melalui reseptor tertentu, sedangkan CETP memindahkan ester kolesterol dan trigliserida antarlipoprotein (HDL, LDL, VLDL)."
+  },
+  {
+    pair:"ALDH2 dengan jalur lipid utama",
+    genes:["ALDH2"],
+    type:"Jalur berbeda tetapi saling melengkapi",
+    desc:"ALDH2 memetabolisme aldehida reaktif sehingga mengurangi stres oksidatif. Karena stres oksidatif dapat merusak lipid dan fungsi lipoprotein, ALDH2 melengkapi fungsi APOA5, LPL, APOE, dan CETP secara tidak langsung."
+  },
+  {
+    pair:"LPL rs117026536 dan LPL rs328",
+    genes:["LPL rs117026536","LPL rs328"],
+    type:"Berpotensi saling melengkapi",
+    desc:"Berada pada gen yang sama (LPL) sehingga sama-sama dapat memengaruhi jalur pemecahan trigliserida; efek spesifik perlu diverifikasi."
+  },
+  {
+    pair:"APOA5 rs651821 dan APOA5 rs662799",
+    genes:["APOA5 rs651821","APOA5 rs662799"],
+    type:"Berpotensi saling mendukung",
+    desc:"Berada pada gen yang sama (APOA5), berkaitan dengan metabolisme trigliserida, dan dapat diwariskan bersama."
+  }
+];
+
+const conflicts = [
+  {
+    pair:"LPL rs328 vs APOA5 rs662799",
+    ids:["LPL rs328","APOA5 rs662799"],
+    type:"Berpotensi bertentangan",
+    effect:"LPL rs328 alel G (447X) cenderung menurunkan TG, sedangkan APOA5 rs662799 alel C cenderung meningkatkan TG.",
+    relation:"Berpotensi bertentangan karena memiliki kecenderungan efek berlawanan terhadap trigliserida.",
+    solution:"Membatasi gula tambahan dan karbohidrat rafinasi berlebihan serta meningkatkan asupan serat dan lemak tidak jenuh.",
+    foods:"Oatmeal: 40 g (kering); ikan sarden/makarel: 75–100 g; jambu biji: 100 g; brokoli: 100 g; kacang almond: 15 g.",
+    avoid:"Teh manis dan minuman kemasan tinggi gula; soda (sebaiknya dihindari sebagai minuman rutin); donat dan kue manis; nasi atau roti putih dalam porsi berlebihan; gorengan berlebihan."
+  },
+  {
+    pair:"LPL rs328 vs APOA5 rs651821",
+    ids:["LPL rs328","APOA5 rs651821"],
+    type:"Perlu konfirmasi alel",
+    effect:"LPL rs328 dapat bersifat protektif terhadap TG, sedangkan APOA5 rs651821 berkaitan dengan variasi TG.",
+    relation:"Berpotensi memiliki perbedaan arah efek terhadap trigliserida, tetapi perlu konfirmasi berdasarkan alel yang dimiliki.",
+    solution:"Menjaga pola makan seimbang, membatasi gula tambahan, mengonsumsi sumber protein sehat seperti ikan, tahu, dan tempe, serta melakukan aktivitas fisik secara teratur.",
+    foods:"Tempe: 50–75 g; tahu: 100 g; ikan: 75–100 g; edamame: 75 g; pepaya: 100–150 g; wortel: 100 g; oatmeal: 40 g (kering).",
+    avoid:"Sosis dan daging olahan; daging berlemak dan kulit ayam; makanan cepat saji; gorengan yang sering dikonsumsi; keripik dan makanan ringan tinggi lemak."
+  },
+  {
+    pair:"APOE rs7412 vs CETP rs3764261",
+    ids:["APOE rs7412","CETP rs3764261"],
+    type:"Efek pada parameter berbeda",
+    effect:"APOE rs7412 alel T dapat menurunkan LDL, tetapi pada sebagian pembawa ε2 berkaitan dengan TG lebih tinggi; CETP rs3764261 alel A cenderung meningkatkan HDL.",
+    relation:"Memiliki efek berbeda pada parameter lipid (LDL, TG, dan HDL). LDL dan TG dapat menunjukkan kecenderungan yang berbeda.",
+    solution:"Mengonsumsi makanan tinggi serat larut seperti oat dan buah, memilih lemak tidak jenuh, serta membatasi lemak jenuh dan lemak trans. Pemantauan LDL, HDL, dan TG diperlukan untuk mengetahui kondisi profil lipid secara keseluruhan.",
+    foods:"Alpukat: 50 g; ikan: 75–100 g; kacang almond: 15 g; oatmeal: 40 g (kering); apel: 100–150 g; sayuran hijau: 100 g; minyak zaitun: 5 mL.",
+    avoid:"Mentega dan margarin tinggi lemak jenuh/trans; daging berlemak; kulit ayam; santan berlebihan; pastry dan makanan cepat saji tinggi lemak trans."
+  }
+];
+
+let selected = [];
+let active = null;
+
+const list = document.getElementById("genelist");
+const detail = document.getElementById("detail");
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renderEmpty(){
+  detail.innerHTML = `
+    <div class="empty">
+      <div class="symbol">⌬</div>
+      <h2>Pilih varian gen</h2>
+      <p>Klik salah satu dari 7 varian gen di panel kiri (misalnya <b>APOE rs7412</b>) untuk melihat fungsi biologis, rekomendasi makanan, pantangan, dan interaksi antar-gen.</p>
+    </div>`;
+}
+
+function renderList(filter=""){
+  list.innerHTML = "";
+  const q = filter.toLowerCase();
+  genes.filter(g => (g.id + " " + g.gene + " " + g.metric2 + " " + g.strength).toLowerCase().includes(q)).forEach(g => {
+    const b = document.createElement("button");
+    b.className = "gene" + (active === g.id ? " active" : "");
+    const isSel = selected.includes(g.id);
+    b.innerHTML = `
+      <span>
+        <b>${g.id}</b>
+        <small>${g.strength}</small>
+      </span>
+      <span class="gene-badges">
+        ${isSel ? '<span class="check-dot" title="Sudah dipilih"></span>' : ''}
+        <span class="arrow">›</span>
+      </span>`;
+    b.onclick = () => {
+      active = g.id;
+      renderList(document.getElementById("search").value);
+      renderDetail(g);
+    };
+    list.appendChild(b);
+  });
+}
+
+function renderSelected(){
+  const el = document.getElementById("selected");
+  el.innerHTML = "";
+  const count = document.getElementById("selectedCount");
+  if(count) count.textContent = selected.length;
+  if(!selected.length){
+    el.innerHTML = '<span class="sub">Belum ada gen dipilih.</span>';
+    return;
+  }
+  selected.forEach(id => {
+    const c = document.createElement("span");
+    c.className = "chip removable";
+    c.innerHTML = `${id} <span style="opacity:.6">×</span>`;
+    c.title = "Klik untuk menghapus";
+    c.onclick = () => {
+      selected = selected.filter(x => x !== id);
+      renderSelected();
+      renderList(document.getElementById("search").value);
+    };
+    el.appendChild(c);
+  });
+}
+
+function renderConflictCard(cf){
+  return `
+    <div class="conflictcard">
+      <div class="chead">
+        <h4>${cf.pair}</h4>
+        <span class="tag warn">${cf.type}</span>
+      </div>
+      <div class="conflict-rows">
+        <div class="conflict-row"><strong>Efek yang Dilaporkan</strong>${cf.effect}</div>
+        <div class="conflict-row"><strong>Hubungan</strong>${cf.relation}</div>
+        <div class="conflict-row"><strong>Solusi Pengaturan Pola Makan</strong>${cf.solution}</div>
+        <div class="conflict-row"><strong>Saran Makanan</strong>${cf.foods}</div>
+        <div class="conflict-row avoid-row"><strong>Yang Harus Dihindari</strong>${cf.avoid}</div>
+      </div>
+    </div>`;
+}
+
+function renderDetail(g){
+  detail.innerHTML = `
+    <div class="detailhead">
+      <div class="topline">
+        <span class="tag">Profil varian gen · Bukti ${g.level}</span>
+        <span class="sub">${g.classification.category}</span>
+      </div>
+      <h2>${g.id}</h2>
+      <p>${g.strength}</p>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">Ringkasan gen</button>
+      <button class="tab" data-tab="food">Rekomendasi makanan</button>
+      <button class="tab" data-tab="avoid">Pantangan</button>
+      <button class="tab" data-tab="relation">Interaksi &amp; Solusi</button>
+    </div>
+    <div class="content" id="tabcontent"></div>`;
+  document.querySelectorAll(".tab").forEach(t => {
+    t.onclick = () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      renderTab(g, t.dataset.tab);
+    };
+  });
+  renderTab(g, "overview");
+}
+
+function renderTab(g, tab){
+  const c = document.getElementById("tabcontent");
+  if(tab === "overview"){
+    c.innerHTML = `
+      <h3 class="sectiontitle">Alasan pemilihan &amp; kaitan dengan tubuh</h3>
+      <p class="bodycopy">${g.effect}</p>
+      <div class="stats">
+        <div class="stat"><b>${g.metric}</b><span>Peran biologis</span></div>
+        <div class="stat"><b>${g.metric2}</b><span>Fokus profil lipid</span></div>
+        <div class="stat"><b>${g.metric3}</b><span>Bukti / aspek terkait</span></div>
+      </div>
+      <div class="comparecard" style="margin-bottom:18px;background:#f7faf8">
+        <h4>Klasifikasi hubungan: ${g.classification.category}</h4>
+        <p>${g.classification.relation}</p>
+      </div>
+      <button id="add" class="btn btn-primary" style="width:auto">${selected.includes(g.id) ? "Hapus dari gen terpilih" : "+ Tambahkan ke gen terpilih"}</button>
+      <div class="notice">Catatan: asosiasi genetik bukan kepastian bahwa seseorang memiliki kadar lipid tertentu. Arah efek bergantung pada alel yang dimiliki serta faktor lingkungan dan pola makan.</div>`;
+    const add = document.getElementById("add");
+    if(add){
+      add.onclick = () => {
+        selected.includes(g.id) ? selected = selected.filter(x => x !== g.id) : selected.push(g.id);
+        renderSelected();
+        renderList(document.getElementById("search").value);
+        add.textContent = selected.includes(g.id) ? "Hapus dari gen terpilih" : "+ Tambahkan ke gen terpilih";
+      };
+    }
+  }
+  if(tab === "food"){
+    c.innerHTML = `
+      <h3 class="sectiontitle">Makanan yang dianjurkan</h3>
+      <p class="bodycopy">Daftar berikut mengikuti rekomendasi pada dokumen sumber, lengkap dengan porsi, frekuensi per minggu, dan kandungan utamanya.</p>
+      <div class="foodgrid">
+        ${g.foods.map(f => `<div class="food"><b>${f[0]}</b><div class="meta">${f[1]}</div><p>${f[2]}</p></div>`).join("")}
+      </div>`;
+  }
+  if(tab === "avoid"){
+    c.innerHTML = `
+      <div class="avoid" style="margin-top:0">
+        <h3>Makanan/minuman yang perlu dibatasi atau dihindari</h3>
+        <ul>${g.avoid.map(x => `<li>${x}</li>`).join("")}</ul>
+      </div>
+      <div class="notice">Istilah “perlu dibatasi” mengikuti dokumen sumber. Kebutuhan pembatasan dapat berbeda menurut kondisi kesehatan dan hasil pemeriksaan profil lipid masing-masing individu.</div>`;
+  }
+  if(tab === "relation"){
+    const matchedGroups = groupRelations.filter(r => r.genes.includes(g.gene) || r.genes.includes(g.id));
+    const matchedConflicts = conflicts.filter(cf => cf.ids.includes(g.id));
+    c.innerHTML = `
+      <h3 class="sectiontitle">Klasifikasi &amp; hubungan fungsional</h3>
+      <div class="comparegrid" style="margin-bottom:22px">
+        <div class="comparecard" style="background:#f7faf8">
+          <h4>Klasifikasi ${g.id}</h4>
+          <span class="tag">${g.classification.category}</span>
+          <p>${g.classification.relation}</p>
+        </div>
+        ${matchedGroups.map(r => `
+          <div class="comparecard">
+            <h4>${r.pair}</h4>
+            <span class="tag">${r.type}</span>
+            <p>${r.desc}</p>
+          </div>`).join("")}
+      </div>
+      ${matchedConflicts.length ? `
+        <h3 class="sectiontitle">Potensi varian bertentangan &amp; solusinya</h3>
+        <p class="bodycopy">Berdasarkan tabel analisis konflik varian pada dokumen sumber, berikut efek alel, solusi, saran makanan, dan pantangan yang relevan dengan <b>${g.id}</b>:</p>
+        ${matchedConflicts.map(renderConflictCard).join("")}
+      ` : `<div class="notice" style="margin-top:0">Dokumen tidak mencantumkan pasangan konflik khusus untuk varian <b>${g.id}</b>.</div>`}`;
+  }
+}
+
+function commonFoodFor(ids){
+  const arr = [];
+  ids.forEach(id => {
+    const g = genes.find(x => x.id === id);
+    if(!g) return;
+    g.foods.forEach(f => {
+      const item = arr.find(a => a.name === f[0]);
+      if(item){
+        item.count++;
+        if(!item.portions.includes(f[1])) item.portions += " · " + f[1];
+      } else {
+        arr.push({name:f[0], count:1, portions:f[1], desc:f[2]});
+      }
+    });
+  });
+  return arr.sort((a,b) => b.count - a.count);
+}
+
+function renderCompare(){
+  if(!selected.length){
+    detail.innerHTML = `
+      <div class="empty">
+        <div class="symbol">＋</div>
+        <h2>Belum ada gen yang dipilih</h2>
+        <p>Tambahkan minimal satu gen ke daftar pilihan (atau klik <b>Pilih semua 7 gen</b> di panel kiri) untuk melihat ringkasan kombinasi makanan dan interaksi antar-varian.</p>
+      </div>`;
+    return;
+  }
+  const common = commonFoodFor(selected).filter(x => x.count > 1);
+  const exactConflicts = conflicts.filter(cf => cf.ids.every(id => selected.includes(id)));
+  const partialConflicts = conflicts.filter(cf => !cf.ids.every(id => selected.includes(id)) && cf.ids.some(id => selected.includes(id)));
+  const matchedGroups = groupRelations.filter(r => selected.some(s => r.genes.includes(s) || r.genes.includes(s.split(" ")[0])));
+
+  detail.innerHTML = `
+    <div class="detailhead">
+      <div class="topline"><span class="tag">Ringkasan gabungan</span><span class="sub">${selected.length} dari 7 varian dipilih</span></div>
+      <h2>Kombinasi Gen &amp; Interaksi</h2>
+      <p>Ringkasan makanan lintas-gen, hubungan fungsional, serta solusi pengaturan makan untuk pasangan varian yang berpotensi bertentangan.</p>
+    </div>
+    <div class="content">
+      <h3 class="sectiontitle">Varian terpilih</h3>
+      <div class="chips">${selected.map(x => `<span class="chip">${x}</span>`).join("")}</div>
+
+      <h3 class="sectiontitle" style="margin-top:22px">Makanan yang muncul pada beberapa gen terpilih</h3>
+      <div class="foodgrid">
+        ${common.length ? common.map(f => `
+          <div class="food">
+            <b>${f.name}</b>
+            <div class="meta">Direkomendasikan pada ${f.count} gen terpilih</div>
+            <p>${f.portions}</p>
+          </div>`).join("") : '<p class="bodycopy">Belum ada makanan yang beririsan pada pilihan ini. Pilih minimal 2 gen atau lihat daftar makanan inti lintas-gen di bawah.</p>'}
+      </div>
+
+      <h3 class="sectiontitle" style="margin-top:24px">5 Makanan inti untuk mendukung beberapa gen sekaligus (Dokumen Sumber)</h3>
+      <div class="foodgrid">
+        ${coreMultiFoods.map(f => `<div class="food"><b>${f[0]}</b><div class="meta">${f[1]}</div><p>${f[2]}</p></div>`).join("")}
+      </div>
+
+      ${exactConflicts.length ? `
+        <h3 class="sectiontitle" style="margin-top:24px">Pasangan bertentangan pada pilihanmu (Lengkap dengan Solusi)</h3>
+        <p class="bodycopy">Kedua varian dari pasangan di bawah sama-sama terpilih. Perhatikan arah efek alel dan solusi pengaturan pola makan berikut:</p>
+        ${exactConflicts.map(renderConflictCard).join("")}
+      ` : ''}
+
+      <h3 class="sectiontitle" style="margin-top:24px">Hubungan fungsional antar-kelompok gen</h3>
+      <div class="comparegrid">
+        ${matchedGroups.map(r => `
+          <div class="comparecard">
+            <h4>${r.pair}</h4>
+            <span class="tag">${r.type}</span>
+            <p>${r.desc}</p>
+          </div>`).join("")}
+      </div>
+
+      ${(!exactConflicts.length && partialConflicts.length) ? `
+        <h3 class="sectiontitle" style="margin-top:24px">Catatan potensi konflik terkait (Jika pasangan gennya ikut diperiksa)</h3>
+        ${partialConflicts.map(renderConflictCard).join("")}
+      ` : ''}
+
+      <div class="notice">Rekomendasi gabungan ini merangkum daftar makanan dan tabel solusi interaksi pada dokumen sumber. Arah efek varian yang bertentangan tetap harus dikonfirmasi berdasarkan alel hasil tes laboratorium.</div>
+    </div>`;
+}
+
+function renderPersonal(){
+  const chosen = selected.length ? selected : genes.map(g => g.id);
+  detail.innerHTML = `
+    <div class="detailhead">
+      <div class="topline"><span class="tag">Personalized nutrition</span><span class="sub">${chosen.length} varian dimuat</span></div>
+      <h2>Masukkan hasil tes genetik</h2>
+      <p>Isi genotipe sesuai laporan laboratorium (misalnya huruf alel seperti <b>GG</b>, <b>CT</b>, <b>CC</b>, atau <b>AA</b>). Sistem akan mendeteksi alel khusus yang tercantum pada dokumen sumber.</p>
+    </div>
+    <div class="content">
+      <h3 class="sectiontitle">Hasil genotipe</h3>
+      <p class="bodycopy">Gen yang dipilih di panel kiri ditampilkan di sini. Jika belum memilih gen, seluruh 7 varian otomatis tersedia.</p>
+      <div style="display:grid;gap:10px" id="genoFields">
+        ${chosen.map(id => {
+          const g = genes.find(x => x.id === id);
+          return `
+            <label style="display:grid;grid-template-columns:1fr 220px;gap:12px;align-items:center;border:1px solid var(--line);padding:12px;border-radius:12px;font-size:13px;font-weight:700">
+              <span>${id}<small style="display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:2px">${g.metric2}</small></span>
+              <input class="genoInput" data-gene="${id}" placeholder="${g.allelePlaceholder}" style="width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12px;font-weight:400">
+            </label>`;
+        }).join("")}
+      </div>
+
+      <h3 class="sectiontitle" style="margin-top:23px">Hasil pemeriksaan profil lipid (opsional)</h3>
+      <p class="bodycopy">Masukkan angka dari hasil laboratorium dalam satuan mg/dL. Kosongkan jika belum diperiksa.</p>
+      <div class="foodgrid">
+        ${[["LDL-kolesterol","ldl"],["HDL-kolesterol","hdl"],["Trigliserida (TG)","tg"],["Kolesterol total","tc"]].map(x => `
+          <label class="food">
+            <b>${x[0]}</b>
+            <input id="${x[1]}" type="number" min="0" step="any" placeholder="mg/dL" style="width:100%;margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">
+          </label>`).join("")}
+      </div>
+
+      <button id="makePlan" class="btn btn-primary" style="margin-top:18px;padding:13px">Buat ringkasan nutrisi personal</button>
+      <div class="notice">Catatan: deteksi alel hanya berlaku untuk alel spesifik yang disebutkan secara eksplisit di dokumen sumber (LPL rs328 alel G/447X, APOA5 rs662799 alel C, APOE rs7412 alel T/ε2, dan CETP rs3764261 alel A). Penetapan diet klinis tetap harus dikonsultasikan dengan dokter atau ahli gizi.</div>
+    </div>`;
+
+  document.getElementById("makePlan").onclick = () => {
+    const inputs = [...document.querySelectorAll(".genoInput")];
+    const vals = inputs.map(i => {
+      const g = genes.find(x => x.id === i.dataset.gene);
+      const raw = i.value.trim();
+      const note = (raw && g && g.alleleCheck) ? g.alleleCheck(raw) : null;
+      return {gene: i.dataset.gene, value: raw, note};
+    });
+    const lipid = [["LDL-kolesterol","ldl"],["HDL-kolesterol","hdl"],["Trigliserida (TG)","tg"],["Kolesterol total","tc"]]
+      .map(([n, id]) => ({name: n, value: document.getElementById(id).value.trim()}));
+    const activeConflicts = conflicts.filter(cf => cf.ids.every(id => chosen.includes(id)));
+
+    detail.innerHTML = `
+      <div class="detailhead">
+        <div class="topline"><span class="tag">Ringkasan profil personal</span><span class="sub">Siap dicetak</span></div>
+        <h2>Profil nutrisi kamu</h2>
+        <p>Ringkasan berdasarkan data genotipe, profil lipid, dan panduan nutrisi dari dokumen sumber.</p>
+      </div>
+      <div class="content">
+        <h3 class="sectiontitle">Data genotipe &amp; catatan alel</h3>
+        <div class="foodgrid">
+          ${vals.map(v => `
+            <div class="food">
+              <b>${v.gene}</b>
+              <div class="meta">${v.value ? escapeHtml(v.value) : "Belum diisi"}</div>
+              ${v.note
+                ? `<div class="allele-badge ${v.note.type === 'alert' ? 'alert' : ''}">${v.note.text}</div>`
+                : `<p>${v.value ? "Genotipe dicatat sesuai input; dokumen sumber tidak mencantumkan pemetaan efek spesifik untuk alel ini." : "Masukkan hasil sesuai laporan laboratorium jika tersedia."}</p>`}
+            </div>`).join("")}
+        </div>
+
+        <h3 class="sectiontitle" style="margin-top:22px">Data profil lipid</h3>
+        <div class="foodgrid">
+          ${lipid.map(x => `<div class="food"><b>${x.name}</b><div class="meta">${x.value ? escapeHtml(x.value) + " mg/dL" : "Belum diisi"}</div></div>`).join("")}
+        </div>
+
+        <h3 class="sectiontitle" style="margin-top:22px">Rekomendasi makanan prioritas (berdasarkan varian yang dimuat)</h3>
+        <div class="foodgrid">
+          ${commonFoodFor(chosen).slice(0, 8).map(f => `
+            <div class="food">
+              <b>${f.name}</b>
+              <div class="meta">Muncul pada ${f.count} rekomendasi gen</div>
+              <p>${f.portions}</p>
+            </div>`).join("")}
+        </div>
+
+        ${activeConflicts.length ? `
+          <h3 class="sectiontitle" style="margin-top:24px">Solusi untuk pasangan varian yang berpotensi bertentangan</h3>
+          ${activeConflicts.map(renderConflictCard).join("")}
+        ` : ''}
+
+        <div class="notice">Ringkasan ini bersifat edukatif berdasarkan dokumen sumber, bukan diagnosis klinis. Untuk menyusun rencana diet personal yang aman, hasil genetik, profil lipid, kebutuhan energi, alergi, dan kondisi kesehatan perlu dievaluasi bersama ahli gizi atau dokter.</div>
+        <div class="no-print" style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <button onclick="window.print()" class="btn btn-soft" style="width:auto">Cetak / Simpan PDF</button>
+          <button id="backPersonal" class="btn btn-ghost" style="width:auto">Ubah data input</button>
+        </div>
+      </div>`;
+    document.getElementById("backPersonal").onclick = () => renderPersonal();
+  };
+}
+
+// Event bindings
+document.getElementById("search").addEventListener("input", e => renderList(e.target.value));
+document.getElementById("compareBtn").onclick = () => renderCompare();
+document.getElementById("personalBtn").onclick = () => renderPersonal();
+document.getElementById("selectAllBtn").onclick = () => {
+  selected = genes.map(g => g.id);
+  renderSelected();
+  renderList(document.getElementById("search").value);
+  renderCompare();
+};
+document.getElementById("clearBtn").onclick = () => {
+  selected = [];
+  active = null;
+  renderSelected();
+  renderList(document.getElementById("search").value);
+  renderEmpty();
+};
+document.getElementById("brandHome").onclick = () => {
+  active = null;
+  renderList(document.getElementById("search").value);
+  renderEmpty();
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+document.getElementById("navGenes").onclick = () => {
+  document.getElementById("explorerSection").scrollIntoView({behavior:"smooth"});
+  if(!active){ active = genes[0].id; renderList(); renderDetail(genes[0]); }
+};
+document.getElementById("navCompare").onclick = () => {
+  document.getElementById("explorerSection").scrollIntoView({behavior:"smooth"});
+  renderCompare();
+};
+document.getElementById("navPersonal").onclick = () => {
+  document.getElementById("explorerSection").scrollIntoView({behavior:"smooth"});
+  renderPersonal();
+};
+document.getElementById("navRef").onclick = () => {
+  document.getElementById("referencesSection").scrollIntoView({behavior:"smooth"});
+};
+
+renderList();
+renderEmpty();
+</script>
+</body>
+</html>
