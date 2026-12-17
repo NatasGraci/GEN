@@ -117,9 +117,20 @@ h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-1.4px;margin:
 .st-belum-ada-data{background:var(--gray-bg);color:#5c6f7a;border:1px solid #d9e2e0}
 .status-legend{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;background:#f7faf8;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:18px;font-size:11.5px;color:#4f606e}
 .status-legend div{display:flex;align-items:flex-start;gap:7px;line-height:1.45}
+.geno-sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 11px}
+.geno-sec-head .sectiontitle{margin:0}
+.strand-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--teal2);color:var(--teal);border:1px solid #cce3dc}
+.strand-pill.minus{background:#fae9dc;color:#98572d;border-color:#f0cba8}
+.strand-pill.zigotas{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-line)}
 .geno-grid{display:grid;gap:9px;margin-bottom:18px}
 .geno-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
-.geno-item b{font-size:12.5px;color:var(--teal);display:block;margin-bottom:4px}
+.geno-item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.geno-item b{font-size:12.5px;color:var(--teal);display:block}
+.geno-meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px}
+.geno-chip{font-size:10.5px;font-weight:650;padding:3px 8px;border-radius:6px;background:#f2f6f5;color:#445a65;border:1px solid var(--line)}
+.geno-chip.strand-tag{background:var(--teal2);color:var(--teal);border-color:#cce3dc}
+.geno-chip.strand-tag.minus{background:#fff3e8;color:#98572d;border-color:#f0d4bc}
+.geno-chip.strand-tag.zigotas{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-line)}
 .geno-item p{margin:0;font-size:12px;color:#536574;line-height:1.55}
 .form-row{display:grid;grid-template-columns:1fr 240px;gap:12px;align-items:center;border:1px solid var(--line);padding:12px;border-radius:12px;background:#fff}
 .form-row select,.form-row input,.lab-card select,.lab-card input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px;background:#fff;color:var(--ink)}
@@ -297,15 +308,17 @@ const genes = [
     gene:"ALDH2",
     snp:"rs671",
     level:"Kuat",
+    strand:"plus (+)",
+    strandClass:"",
     lipidKey:["ldl","hdl","tg"],
     habitKeys:["alkohol","gorengan","gula","kurang_serat"],
     strength:"Bukti asosiasi pada populasi Asia Timur",
     effect:"Berperan dalam metabolisme asetaldehida dan aldehida reaktif yang terbentuk akibat proses oksidasi. Meta-analisis pada populasi Asia Timur melaporkan hubungan varian rs671 dengan kadar LDL-kolesterol, HDL-kolesterol, dan trigliserida. Kaitannya dengan profil lipid dapat dipengaruhi oleh konsumsi alkohol, sehingga dipertimbangkan sebagai penanda pendukung.",
     genotypes:[
-      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", desc:"Belum ada data genotipe untuk ALDH2 rs671."},
-      {value:"GG", label:"GG — Homozigot umum (aktivitas enzim normal)", risk:"low", desc:"Aktivitas enzim ALDH2 cenderung normal; tetap dianjurkan menjaga asupan antioksidan dan membatasi lemak jenuh serta alkohol."},
-      {value:"GA", label:"GA — Heterozigot (aktivitas enzim menurun sebagian)", risk:"moderate", desc:"Penurunan sebagian aktivitas metabolisme aldehida; lebih sensitif terhadap alkohol dan stres oksidatif sehingga perlu dukungan antioksidan."},
-      {value:"AA", label:"AA — Homozigot varian (aktivitas enzim sangat rendah)", risk:"high", desc:"Aktivitas metabolisme aldehida sangat rendah; menghindari alkohol dan memperbanyak sumber antioksidan menjadi prioritas utama."}
+      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", strand:"plus (+)", complement:"Tidak tersedia", copies:"Tidak diketahui", desc:"Belum ada data genotipe untuk ALDH2 rs671."},
+      {value:"GG", label:"GG — Homozigot umum (aktivitas enzim normal)", risk:"low", strand:"plus (+)", complement:"CC", copies:"0 salinan alel A", desc:"Aktivitas enzim ALDH2 cenderung normal; tetap dianjurkan menjaga asupan antioksidan dan membatasi lemak jenuh serta alkohol."},
+      {value:"GA", label:"GA — Heterozigot (aktivitas enzim menurun sebagian)", risk:"moderate", strand:"plus (+)", complement:"CT", copies:"1 salinan alel A", desc:"Penurunan sebagian aktivitas metabolisme aldehida; lebih sensitif terhadap alkohol dan stres oksidatif sehingga perlu dukungan antioksidan."},
+      {value:"AA", label:"AA — Homozigot varian (aktivitas enzim sangat rendah)", risk:"high", strand:"plus (+)", complement:"TT", copies:"2 salinan alel A", desc:"Aktivitas metabolisme aldehida sangat rendah; menghindari alkohol dan memperbanyak sumber antioksidan menjadi prioritas utama."}
     ],
     perbanyak:[
       {name:"Jambu biji", porsi:"100 g · 4–5 kali/minggu", reason:"Vitamin C, serat, dan polifenol untuk mendukung pertahanan antioksidan terhadap stres oksidatif aldehida.", habits:["kurang_serat","alkohol"]},
@@ -335,15 +348,17 @@ const genes = [
     gene:"LPL",
     snp:"rs328",
     level:"Kuat",
+    strand:"plus (+)",
+    strandClass:"",
     lipidKey:["tg"],
     habitKeys:["gula","karbo","gorengan","kurang_serat"],
     strength:"Bukti asosiasi pada populasi Asia Timur (laki-laki Tiongkok)",
     effect:"Gen LPL mengkode enzim lipoprotein lipase yang membantu pemecahan trigliserida dalam kilomikron dan VLDL menjadi asam lemak bebas dan gliserol. Variasi rs328 memiliki hubungan biologis langsung dengan metabolisme trigliserida; penelitian pada populasi laki-laki Tiongkok menemukan asosiasi signifikan antara rs328 dan kadar trigliserida.",
     genotypes:[
-      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", desc:"Belum ada data genotipe untuk LPL rs328."},
-      {value:"CC", label:"CC — Homozigot umum (tanpa alel 447X)", risk:"moderate", desc:"Pola metabolisme trigliserida standar; tetap perlu mengendalikan gula tambahan, karbohidrat olahan, dan gorengan."},
-      {value:"CG", label:"CG — Heterozigot (1 salinan alel G / 447X)", risk:"protective", desc:"Membawa satu salinan alel G (447X) yang dilaporkan cenderung bersifat protektif terhadap trigliserida, namun tetap perlu pola makan seimbang."},
-      {value:"GG", label:"GG — Homozigot alel G (447X)", risk:"protective", desc:"Alel G (447X) dilaporkan cenderung menurunkan trigliserida; tetap perhatikan kombinasi dengan varian APOA5 jika ada."}
+      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", strand:"plus (+)", complement:"Tidak tersedia", copies:"Tidak diketahui", desc:"Belum ada data genotipe untuk LPL rs328."},
+      {value:"CC", label:"CC — Homozigot umum (tanpa alel 447X)", risk:"moderate", strand:"plus (+)", complement:"GG", copies:"0 salinan alel G (447X)", desc:"Pola metabolisme trigliserida standar; tetap perlu mengendalikan gula tambahan, karbohidrat olahan, dan gorengan."},
+      {value:"CG", label:"CG — Heterozigot (1 salinan alel G / 447X)", risk:"protective", strand:"plus (+)", complement:"GC", copies:"1 salinan alel G (447X)", desc:"Membawa satu salinan alel G (447X) yang dilaporkan cenderung bersifat protektif terhadap trigliserida, namun tetap perlu pola makan seimbang."},
+      {value:"GG", label:"GG — Homozigot alel G (447X)", risk:"protective", strand:"plus (+)", complement:"CC", copies:"2 salinan alel G (447X)", desc:"Alel G (447X) dilaporkan cenderung menurunkan trigliserida; tetap perhatikan kombinasi dengan varian APOA5 jika ada."}
     ],
     perbanyak:[
       {name:"Ikan kembung", porsi:"75–100 g · 2–3 kali/minggu", reason:"Sumber EPA dan DHA untuk membantu menurunkan dan mengendalikan kadar trigliserida.", habits:["kurang_serat","gorengan"]},
@@ -374,15 +389,17 @@ const genes = [
     gene:"APOE",
     snp:"rs7412",
     level:"Kuat",
+    strand:"plus (+)",
+    strandClass:"",
     lipidKey:["ldl","tg"],
     habitKeys:["gorengan","kurang_serat"],
     strength:"Asosiasi sangat kuat dengan LDL pada populasi Jepang (p = 1,3 × 10⁻⁴¹)",
     effect:"Gen APOE berperan dalam transportasi dan pembersihan partikel lipoprotein sisa dari aliran darah oleh hati. Pada penelitian populasi Jepang, varian rs7412 berasosiasi sangat kuat dengan kadar LDL-kolesterol (p = 1,3 × 10⁻⁴¹), jauh di bawah ambang signifikansi genome-wide sebesar 5 × 10⁻⁸.",
     genotypes:[
-      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", desc:"Belum ada data genotipe untuk APOE rs7412."},
-      {value:"CC", label:"CC — Homozigot umum (non-ε2)", risk:"moderate", desc:"Pola pembersihan LDL standar; fokus pada asupan serat larut dan pembatasan lemak jenuh untuk menjaga LDL tetap optimal."},
-      {value:"CT", label:"CT — Heterozigot (1 salinan alel T / ε2)", risk:"moderate", desc:"Alel T (ε2) cenderung dikaitkan dengan LDL lebih rendah, namun tetap perlu memantau trigliserida dan pola asupan lemak."},
-      {value:"TT", label:"TT — Homozigot alel T (ε2/ε2)", risk:"high", desc:"Alel T dapat menurunkan LDL, tetapi pada sebagian pembawa ε2 berkaitan dengan kadar trigliserida lebih tinggi sehingga pemantauan lipid menyeluruh sangat penting."}
+      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", strand:"plus (+)", complement:"Tidak tersedia", copies:"Tidak diketahui", desc:"Belum ada data genotipe untuk APOE rs7412."},
+      {value:"CC", label:"CC — Homozigot umum (non-ε2)", risk:"moderate", strand:"plus (+)", complement:"GG", copies:"0 salinan alel T (non-ε2)", desc:"Pola pembersihan LDL standar; fokus pada asupan serat larut dan pembatasan lemak jenuh untuk menjaga LDL tetap optimal."},
+      {value:"CT", label:"CT — Heterozigot (1 salinan alel T / ε2)", risk:"moderate", strand:"plus (+)", complement:"GA", copies:"1 salinan alel T (ε2)", desc:"Alel T (ε2) cenderung dikaitkan dengan LDL lebih rendah, namun tetap perlu memantau trigliserida dan pola asupan lemak."},
+      {value:"TT", label:"TT — Homozigot alel T (ε2/ε2)", risk:"high", strand:"plus (+)", complement:"AA", copies:"2 salinan alel T (ε2/ε2)", desc:"Alel T dapat menurunkan LDL, tetapi pada sebagian pembawa ε2 berkaitan dengan kadar trigliserida lebih tinggi sehingga pemantauan lipid menyeluruh sangat penting."}
     ],
     perbanyak:[
       {name:"Oatmeal", porsi:"40 g kering · 4–5 kali/minggu", reason:"Beta-glukan membantu menurunkan kadar LDL-kolesterol dalam darah.", habits:["kurang_serat","gorengan"]},
@@ -413,15 +430,17 @@ const genes = [
     gene:"APOA5",
     snp:"rs662799",
     level:"Kuat",
+    strand:"untai gen (−)",
+    strandClass:"minus",
     lipidKey:["tg"],
     habitKeys:["gula","karbo","kurang_serat","kurang_gerak"],
     strength:"Asosiasi sangat kuat dengan TG pada populasi Jepang (p = 5,8 × 10⁻⁵⁴)",
     effect:"Gen APOA5 berperan dalam pengaturan metabolisme trigliserida dan pemrosesan lipoprotein kaya trigliserida. Pada populasi Jepang, rs662799 menunjukkan asosiasi sangat kuat dengan trigliserida (p = 5,8 × 10⁻⁵⁴), didukung pula oleh studi populasi Tiongkok dan meta-analisis Asia Timur yang mengaitkannya dengan peningkatan trigliserida.",
     genotypes:[
-      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", desc:"Belum ada data genotipe untuk APOA5 rs662799."},
-      {value:"TT", label:"TT — Homozigot umum (tanpa alel C)", risk:"low", desc:"Kecenderungan genetik terhadap kenaikan trigliserida dari varian ini lebih rendah; tetap jaga pola makan rendah gula tambahan."},
-      {value:"TC", label:"TC — Heterozigot (1 salinan alel C)", risk:"moderate", desc:"Membawa satu salinan alel C yang dikaitkan dengan kecenderungan peningkatan trigliserida; pembatasan gula dan karbohidrat olahan sangat dianjurkan."},
-      {value:"CC", label:"CC — Homozigot alel C (risiko TG lebih tinggi)", risk:"high", desc:"Membawa dua salinan alel C yang dilaporkan cenderung meningkatkan trigliserida; prioritaskan omega-3, serat larut, dan pembatasan ketat gula tambahan."}
+      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", strand:"untai gen (−)", complement:"Tidak tersedia", copies:"Tidak diketahui", desc:"Belum ada data genotipe untuk APOA5 rs662799."},
+      {value:"TT", label:"TT — Homozigot umum (tanpa alel C)", risk:"low", strand:"untai gen (−)", complement:"AA (plus +)", copies:"0 salinan alel C", desc:"Kecenderungan genetik terhadap kenaikan trigliserida dari varian ini lebih rendah; tetap jaga pola makan rendah gula tambahan."},
+      {value:"TC", label:"TC — Heterozigot (1 salinan alel C)", risk:"moderate", strand:"untai gen (−)", complement:"AG (plus +)", copies:"1 salinan alel C", desc:"Membawa satu salinan alel C yang dikaitkan dengan kecenderungan peningkatan trigliserida; pembatasan gula dan karbohidrat olahan sangat dianjurkan."},
+      {value:"CC", label:"CC — Homozigot alel C (risiko TG lebih tinggi)", risk:"high", strand:"untai gen (−)", complement:"GG (plus +)", copies:"2 salinan alel C", desc:"Membawa dua salinan alel C yang dilaporkan cenderung meningkatkan trigliserida; prioritaskan omega-3, serat larut, dan pembatasan ketat gula tambahan."}
     ],
     perbanyak:[
       {name:"Ikan sarden", porsi:"75–100 g · 2–3 kali/minggu", reason:"Kaya EPA dan DHA untuk membantu menurunkan kadar trigliserida.", habits:["kurang_serat"]},
@@ -452,15 +471,17 @@ const genes = [
     gene:"CETP",
     snp:"rs3764261",
     level:"Kuat",
+    strand:"plus (+)",
+    strandClass:"",
     lipidKey:["hdl"],
     habitKeys:["gorengan","kurang_serat","kurang_gerak"],
     strength:"Asosiasi sangat kuat dengan HDL pada populasi Jepang (p = 5,2 × 10⁻²⁴)",
     effect:"Gen CETP mengkode protein yang memindahkan ester kolesterol dan trigliserida di antara partikel lipoprotein (HDL, LDL, dan VLDL). Pada populasi Jepang, varian rs3764261 menunjukkan asosiasi sangat kuat dengan kadar HDL-kolesterol (p = 5,2 × 10⁻²⁴), sehingga melengkapi panel lipid selain LDL dan TG.",
     genotypes:[
-      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", desc:"Belum ada data genotipe untuk CETP rs3764261."},
-      {value:"CC", label:"CC — Homozigot umum (tanpa alel A)", risk:"moderate", desc:"Kecenderungan kadar HDL lebih rendah dibanding pembawa alel A; prioritaskan lemak tak jenuh dan hindari lemak trans."},
-      {value:"CA", label:"CA — Heterozigot (1 salinan alel A)", risk:"protective", desc:"Membawa satu salinan alel A yang cenderung mendukung kadar HDL lebih baik; tetap jaga kualitas lemak harian."},
-      {value:"AA", label:"AA — Homozigot alel A", risk:"protective", desc:"Alel A dilaporkan cenderung meningkatkan kadar HDL-kolesterol; tetap pantau profil LDL dan TG secara keseluruhan."}
+      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", strand:"plus (+)", complement:"Tidak tersedia", copies:"Tidak diketahui", desc:"Belum ada data genotipe untuk CETP rs3764261."},
+      {value:"CC", label:"CC — Homozigot umum (tanpa alel A)", risk:"moderate", strand:"plus (+)", complement:"GG", copies:"0 salinan alel A", desc:"Kecenderungan kadar HDL lebih rendah dibanding pembawa alel A; prioritaskan lemak tak jenuh dan hindari lemak trans."},
+      {value:"CA", label:"CA — Heterozigot (1 salinan alel A)", risk:"protective", strand:"plus (+)", complement:"GT", copies:"1 salinan alel A", desc:"Membawa satu salinan alel A yang cenderung mendukung kadar HDL lebih baik; tetap jaga kualitas lemak harian."},
+      {value:"AA", label:"AA — Homozigot alel A", risk:"protective", strand:"plus (+)", complement:"TT", copies:"2 salinan alel A", desc:"Alel A dilaporkan cenderung meningkatkan kadar HDL-kolesterol; tetap pantau profil LDL dan TG secara keseluruhan."}
     ],
     perbanyak:[
       {name:"Ikan kembung", porsi:"75–100 g · 2–3 kali/minggu", reason:"Sumber omega-3 dan protein untuk mendukung profil HDL yang sehat.", habits:["kurang_serat"]},
@@ -491,15 +512,17 @@ const genes = [
     gene:"LPL",
     snp:"rs117026536",
     level:"Kuat",
+    strand:"kategori zigotas",
+    strandClass:"zigotas",
     lipidKey:["tg","tc"],
     habitKeys:["gula","karbo","gorengan","kurang_serat"],
     strength:"Sinyal signifikan dalam GWAS populasi Korea (72.298 peserta)",
     effect:"Varian LPL rs117026536 ditemukan berasosiasi signifikan dengan dislipidemia dalam GWAS populasi Korea (72.298 peserta) melalui analisis penemuan dan replikasi. Secara biologis LPL memecah trigliserida dalam kilomikron dan VLDL. Besar efek spesifiknya tetap perlu diperiksa sebelum disejajarkan dengan SNP genome-wide terkuat.",
     genotypes:[
-      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", desc:"Belum ada data genotipe untuk LPL rs117026536."},
-      {value:"Homozigot umum", label:"Homozigot umum (non-pembawa varian)", risk:"low", desc:"Tidak membawa alel varian; tetap disarankan menerapkan pola makan seimbang untuk menjaga trigliserida."},
-      {value:"Heterozigot", label:"Heterozigot (1 salinan varian)", risk:"moderate", desc:"Terdapat kecenderungan variasi pada jalur pemecahan trigliserida; besar efek spesifik perlu dikonfirmasi melalui profil lipid."},
-      {value:"Homozigot varian", label:"Homozigot varian (2 salinan varian)", risk:"high", desc:"Potensi pengaruh lebih kuat pada jalur LPL dan dislipidemia; prioritaskan omega-3, serat, serta pembatasan gula dan lemak jenuh."}
+      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", strand:"kategori zigotas", complement:"Tidak tersedia", copies:"Tidak diketahui", desc:"Belum ada data genotipe untuk LPL rs117026536."},
+      {value:"Homozigot umum", label:"Homozigot umum (non-pembawa varian)", risk:"low", strand:"kategori zigotas", complement:"Belum diverifikasi", copies:"0 salinan varian", desc:"Tidak membawa alel varian; tetap disarankan menerapkan pola makan seimbang untuk menjaga trigliserida."},
+      {value:"Heterozigot", label:"Heterozigot (1 salinan varian)", risk:"moderate", strand:"kategori zigotas", complement:"Belum diverifikasi", copies:"1 salinan varian", desc:"Terdapat kecenderungan variasi pada jalur pemecahan trigliserida; besar efek spesifik perlu dikonfirmasi melalui profil lipid."},
+      {value:"Homozigot varian", label:"Homozigot varian (2 salinan varian)", risk:"high", strand:"kategori zigotas", complement:"Belum diverifikasi", copies:"2 salinan varian", desc:"Potensi pengaruh lebih kuat pada jalur LPL dan dislipidemia; prioritaskan omega-3, serat, serta pembatasan gula dan lemak jenuh."}
     ],
     perbanyak:[
       {name:"Ikan kembung", porsi:"75–100 g · 2–3 kali/minggu", reason:"Omega-3 membantu menurunkan dan menstabilkan kadar trigliserida.", habits:["kurang_serat"]},
@@ -530,15 +553,17 @@ const genes = [
     gene:"APOA5",
     snp:"rs651821",
     level:"Kuat",
+    strand:"untai gen (−)",
+    strandClass:"minus",
     lipidKey:["tg","hdl"],
     habitKeys:["gula","karbo","gorengan","kurang_serat"],
     strength:"Sinyal signifikan GWAS Korea (72.298 peserta) & studi Tiongkok",
     effect:"Varian APOA5 rs651821 berasosiasi signifikan dengan dislipidemia pada GWAS populasi Korea (72.298 peserta). Secara biologis APOA5 mengatur metabolisme trigliserida. Studi pada populasi Tiongkok juga mengidentifikasi rs651821 sebagai sinyal kuat di wilayah APOA5 yang berkaitan dengan trigliserida dan HDL-kolesterol.",
     genotypes:[
-      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", desc:"Belum ada data genotipe untuk APOA5 rs651821."},
-      {value:"TT", label:"TT — Homozigot umum", risk:"low", desc:"Kecenderungan variasi trigliserida dari varian ini relatif lebih rendah; tetap pertahankan asupan serat dan omega-3."},
-      {value:"TC", label:"TC — Heterozigot (1 salinan alel C)", risk:"moderate", desc:"Berkaitan dengan variasi trigliserida dan HDL; perlu pengendalian gula tambahan, produk tepung olahan, dan lemak jenuh."},
-      {value:"CC", label:"CC — Homozigot varian (2 salinan alel C)", risk:"high", desc:"Kecenderungan lebih kuat terhadap variasi TG dan dislipidemia; prioritaskan omega-3, serat larut, dan pola makan rendah gula."}
+      {value:"Belum diperiksa", label:"Belum diperiksa", risk:"unknown", strand:"untai gen (−)", complement:"Tidak tersedia", copies:"Tidak diketahui", desc:"Belum ada data genotipe untuk APOA5 rs651821."},
+      {value:"TT", label:"TT — Homozigot umum", risk:"low", strand:"untai gen (−)", complement:"AA (plus +)", copies:"0 salinan alel C", desc:"Kecenderungan variasi trigliserida dari varian ini relatif lebih rendah; tetap pertahankan asupan serat dan omega-3."},
+      {value:"TC", label:"TC — Heterozigot (1 salinan alel C)", risk:"moderate", strand:"untai gen (−)", complement:"AG (plus +)", copies:"1 salinan alel C", desc:"Berkaitan dengan variasi trigliserida dan HDL; perlu pengendalian gula tambahan, produk tepung olahan, dan lemak jenuh."},
+      {value:"CC", label:"CC — Homozigot varian (2 salinan alel C)", risk:"high", strand:"untai gen (−)", complement:"GG (plus +)", copies:"2 salinan alel C", desc:"Kecenderungan lebih kuat terhadap variasi TG dan dislipidemia; prioritaskan omega-3, serat larut, dan pola makan rendah gula."}
     ],
     perbanyak:[
       {name:"Ikan sarden", porsi:"75–100 g · 2–3 kali/minggu", reason:"Kandungan omega-3 membantu mengendalikan trigliserida.", habits:["kurang_serat"]},
@@ -729,7 +754,10 @@ function renderDetail(g){
   detail.innerHTML = `
     <div class="detailhead">
       <div class="topline">
-        <span class="tag">Profil varian gen · Bukti ${g.level}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span class="tag">Profil varian gen · Bukti ${g.level}</span>
+          <span class="strand-pill ${g.strandClass}">Untai input: ${g.strand}</span>
+        </div>
         <span class="sub">${g.classification.category}</span>
       </div>
       <h2>${g.id}</h2>
@@ -762,11 +790,21 @@ function renderTab(g, tab){
         <div class="stat"><b>${g.metric2}</b><span>Fokus profil lipid</span></div>
         <div class="stat"><b>${g.metric3}</b><span>Bukti / aspek terkait</span></div>
       </div>
-      <h3 class="sectiontitle">Tafsiran per genotipe</h3>
+      <div class="geno-sec-head">
+        <h3 class="sectiontitle">Tafsiran per genotipe</h3>
+        <span class="strand-pill ${g.strandClass}">Untai input: ${g.strand}</span>
+      </div>
       <div class="geno-grid">
         ${g.genotypes.filter(x => x.value !== "Belum diperiksa").map(gt => `
           <div class="geno-item">
-            <b>${gt.label}</b>
+            <div class="geno-item-top">
+              <b>${gt.label}</b>
+            </div>
+            <div class="geno-meta">
+              <span class="geno-chip strand-tag ${g.strandClass}">Untai input: ${gt.strand}</span>
+              <span class="geno-chip">Komplemen: ${gt.complement}</span>
+              <span class="geno-chip">${gt.copies}</span>
+            </div>
             <p>${gt.desc}</p>
           </div>`).join("")}
       </div>
@@ -1014,8 +1052,11 @@ function renderPersonal(){
           return `
             <div class="form-row">
               <div>
-                <b style="font-size:13px">${g.id}</b>
-                <div class="sub">${g.metric2} · ${g.classification.category}</div>
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                  <b style="font-size:13px">${g.id}</b>
+                  <span class="geno-chip strand-tag ${g.strandClass}">Untai input: ${g.strand}</span>
+                </div>
+                <div class="sub" style="margin-top:3px">${g.metric2} · ${g.classification.category}</div>
               </div>
               <select class="genoSelect" data-gene="${g.id}">
                 ${g.genotypes.map(gt => `<option value="${gt.value}" ${curVal === gt.value ? "selected" : ""}>${gt.label}</option>`).join("")}
@@ -1147,8 +1188,15 @@ function renderPersonal(){
             const isAlert = gtObj.risk === "high" || gtObj.risk === "moderate";
             return `
               <div class="food">
-                <b>${g.id}</b>
+                <div class="food-top">
+                  <b>${g.id}</b>
+                  <span class="geno-chip strand-tag ${g.strandClass}">Untai input: ${gtObj.strand}</span>
+                </div>
                 <div class="meta">${escapeHtml(gtObj.label)}</div>
+                <div class="geno-meta" style="margin-bottom:6px">
+                  <span class="geno-chip">Komplemen: ${gtObj.complement}</span>
+                  ${gVal !== "Belum diperiksa" ? `<span class="geno-chip">${gtObj.copies}</span>` : ''}
+                </div>
                 <p>${gtObj.desc}</p>
                 ${gVal !== "Belum diperiksa" ? `<span class="allele-badge ${isAlert ? 'alert' : ''}">${gtObj.risk === 'protective' ? 'Kecenderungan protektif' : gtObj.risk === 'high' ? 'Perlu prioritas perhatian' : gtObj.risk === 'moderate' ? 'Kecenderungan moderat / pantau' : 'Pola umum'}</span>` : ''}
               </div>`;
